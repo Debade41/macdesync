@@ -24,7 +24,7 @@ if [ -f tun-vpn.json ] && nc -z 127.0.0.1 10808 >/dev/null 2>&1; then
   CFG=tun-vpn.json
 fi
 ./desync -T >/dev/null 2>&1 || { echo "desync не запускается на этом Маке. Пересоберите его — команда в первых строках desync.c."; exit 1; }
-./sing-box version >/dev/null 2>&1 || { echo "sing-box не запускается на этом Маке (см. ПРОЧТИ.txt)."; exit 1; }
+./sing-box version >/dev/null 2>&1 || { echo "sing-box не запускается на этом Маке (см. README.md)."; exit 1; }
 
 exec > >(tee run.log) 2>&1
 echo "Сеть: $IF, конфиг: $CFG. Когда появится строка 'sing-box started', можно пользоваться."
