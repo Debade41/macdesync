@@ -1,0 +1,94 @@
+{
+  "log": { "level": "info" },
+  "dns": {
+    "servers": [
+      { "type": "udp", "tag": "dns", "server": "8.8.8.8" }
+    ]
+  },
+  "inbounds": [
+    {
+      "type": "tun",
+      "tag": "tun",
+      "address": ["172.19.0.1/30"],
+      "mtu": 1500,
+      "auto_route": true,
+      "strict_route": true,
+      "stack": "mixed"
+    }
+  ],
+  "outbounds": [
+    {
+      "type": "socks",
+      "tag": "happ",
+      "server": "127.0.0.1",
+      "server_port": 10808,
+      "version": "5",
+      "udp_fragment": true
+    },
+    {
+      "type": "socks",
+      "tag": "desync",
+      "server": "127.0.0.1",
+      "server_port": 1080,
+      "version": "5"
+    },
+    { "type": "direct", "tag": "direct" }
+  ],
+  "route": {
+    "auto_detect_interface": true,
+    "default_domain_resolver": "dns",
+    "rules": [
+      {
+        "process_name": ["xray", "sing-box", "desync", "antifilter", "ag_proxy", "ag_unlocker"],
+        "outbound": "direct"
+      },
+      { "action": "sniff" },
+      { "protocol": "dns", "action": "hijack-dns" },
+      { "ip_is_private": true, "outbound": "direct" },
+      {
+        "protocol": "quic",
+        "process_path_regex": ["^/Applications/Discord\\.app/"],
+        "action": "reject"
+      },
+      {
+        "protocol": "quic",
+        "domain_suffix": [
+          "discord.com",
+          "discordapp.com",
+          "discordapp.net",
+          "discord.gg",
+          "discord.media",
+          "discordcdn.com"
+        ],
+        "action": "reject"
+      },
+      {
+        "process_path_regex": ["^/Applications/Discord\\.app/"],
+        "outbound": "desync"
+      },
+      {
+        "domain_suffix": [
+          "discord.com",
+          "discordapp.com",
+          "discordapp.net",
+          "discord.gg",
+          "discord.media",
+          "discordcdn.com"
+        ],
+        "outbound": "desync"
+      },
+      {
+        "process_path_regex": [
+          "^/Applications/Steam\\.app/",
+          "^/Users/[^/]+/Library/Application Support/Steam/"
+        ],
+        "outbound": "direct"
+      },
+      {
+        "domain_suffix": [".ru", ".su", ".xn--p1ai"],
+        "outbound": "direct"
+      }
+    ],
+    "final": "happ"
+  }
+}
