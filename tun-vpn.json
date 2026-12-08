@@ -46,8 +46,15 @@
       { "protocol": "dns", "action": "hijack-dns" },
       { "ip_is_private": true, "outbound": "direct" },
       {
+        "domain_suffix": ["discordapp.net"],
+        "outbound": "happ"
+      },
+      {
         "protocol": "quic",
-        "process_path_regex": ["^/Applications/Discord\\.app/"],
+        "process_path_regex": [
+          "^/Applications/Discord\\.app/",
+          "^/Users/[^/]+/Library/Application Support/discord/"
+        ],
         "action": "reject"
       },
       {
@@ -55,7 +62,6 @@
         "domain_suffix": [
           "discord.com",
           "discordapp.com",
-          "discordapp.net",
           "discord.gg",
           "discord.media",
           "discordcdn.com"
@@ -63,14 +69,16 @@
         "action": "reject"
       },
       {
-        "process_path_regex": ["^/Applications/Discord\\.app/"],
+        "process_path_regex": [
+          "^/Applications/Discord\\.app/",
+          "^/Users/[^/]+/Library/Application Support/discord/"
+        ],
         "outbound": "desync"
       },
       {
         "domain_suffix": [
           "discord.com",
           "discordapp.com",
-          "discordapp.net",
           "discord.gg",
           "discord.media",
           "discordcdn.com"
